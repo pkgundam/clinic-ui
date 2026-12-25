@@ -237,3 +237,35 @@ export function decideApproval(
     { decision, args, reason }
   )
 }
+
+// A document chunk the judge flagged. The search never returns it until the
+// front desk releases it.
+export type QuarantinedChunk = {
+  id: number
+  source: string // file name, e.g. "partner-faq.pdf"
+  page: number
+  content: string // the chunk text, may contain "\n"
+  quarantined_reason: string | null // the judge's reason
+  created_at: string
+}
+
+export type ChunkDecision = "release" | "reject"
+
+// Front desk only: the flagged chunks, newest first.
+export function listQuarantinedChunks(token: string) {
+  return request<QuarantinedChunk[]>("GET", "/admin/quarantined-chunks", token)
+}
+
+// Front desk only: release puts the chunk back into the search, reject removes it for good.
+export function decideQuarantinedChunk(
+  token: string,
+  chunkId: number,
+  decision: ChunkDecision
+) {
+  return request<{ id: number; decision: ChunkDecision }>(
+    "POST",
+    `/admin/quarantined-chunks/${chunkId}/decide`,
+    token,
+    { decision }
+  )
+}
