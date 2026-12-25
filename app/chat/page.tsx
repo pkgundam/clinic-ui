@@ -249,6 +249,7 @@ export default function ChatPage() {
           text: data.reply,
           toolCalls: data.tool_calls,
           sources: data.sources,
+          searchSteps: data.search_steps,
           intent: data.intent,
           reason: data.judge_reason,
           rejected: data.rejected_response ?? undefined,

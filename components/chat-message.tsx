@@ -1,7 +1,8 @@
 import { ChevronRightIcon, RefreshCwIcon } from "lucide-react"
 
-import type { Source, ToolCall } from "@/lib/api"
+import type { SearchStep, Source, ToolCall } from "@/lib/api"
 import { Markdown } from "@/components/markdown"
+import { SearchSteps } from "@/components/search-steps"
 import { Tool } from "@/components/tool"
 import { Bubble, BubbleContent } from "@/components/ui/bubble"
 import {
@@ -20,6 +21,7 @@ export type ChatItem =
       text: string
       toolCalls: ToolCall[]
       sources?: Source[] // old chats don't have this
+      searchSteps?: SearchStep[] // nor this
       intent?: string // old chats don't have these two
       reason?: string
       rejected?: string // the first reply, if it was rewritten
@@ -103,6 +105,9 @@ export function ChatMessage({ item }: { item: ChatItem }) {
               </span>
             ))}
           </div>
+        )}
+        {item.searchSteps && item.searchSteps.length > 0 && (
+          <SearchSteps steps={item.searchSteps} />
         )}
         {note && <p className="px-2 text-xs text-muted-foreground">{note}</p>}
         {item.rejected && (

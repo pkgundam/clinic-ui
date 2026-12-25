@@ -27,9 +27,36 @@ export type Source = {
   page: number
 }
 
+// One result in a search step. The same chunk has the same id in all 4 lists.
+// Each list scores on its own scale, so scores can't be compared between lists.
+export type SearchRow = {
+  rank: number // position in this list, starts at 1
+  id: number // chunk id
+  source: string // file name, e.g. "billing-and-insurance.pdf"
+  page: number
+  score: number
+  text: string // first 100 characters of the chunk, may contain "\n"
+}
+
+// false = scored too low, so it was not given to the assistant
+export type RerankRow = SearchRow & { kept: boolean }
+
+// What each step of one search did.
+export type SearchStep = {
+  question: string // what the assistant searched for (its own words)
+  keywords: string // the text the keyword search used (one string)
+  semantic: SearchRow[] // top 5 by meaning, score 0-1 (2 decimals)
+  keyword: SearchRow[] // top 5 by keywords (3 decimals)
+  rrf: SearchRow[] // top 5 after merging (4 decimals)
+  rerank: RerankRow[] // top 3 from the reranker, score 0-100 (whole number)
+}
+
 type ChatResponse = {
   reply: string
   tool_calls: ToolCall[]
+  // One item per search. Empty when nothing was searched. Only in the live
+  // response, it is not saved with old chats.
+  search_steps?: SearchStep[]
   // Passages the search returned. Empty when no documents were searched.
   // Older responses don't have it.
   sources?: Source[]
@@ -101,6 +128,10 @@ export type Decision = "approve" | "edit" | "reject"
 
 type DecideResponse = {
   reply: string
+  tool_calls?: ToolCall[]
+  sources?: Source[]
+  // Can include searches made earlier in the same turn, before the pause.
+  search_steps?: SearchStep[]
   waiting_for_approval: boolean
 }
 
