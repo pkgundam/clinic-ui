@@ -2,11 +2,7 @@
 
 import { useEffect, useState } from "react"
 import { useRouter } from "next/navigation"
-import {
-  ClipboardCheckIcon,
-  InboxIcon,
-  LogOutIcon,
-} from "lucide-react"
+import { ClipboardCheckIcon, InboxIcon } from "lucide-react"
 
 import {
   ApiError,
@@ -18,8 +14,8 @@ import {
 } from "@/lib/api"
 import { POLL_MS } from "@/lib/config"
 import { clearSession, getToken, getUser, useUser } from "@/lib/session"
+import { AdminHeader } from "@/components/admin-header"
 import { ApprovalCard, type CardStatus } from "@/components/approval-card"
-import { Button } from "@/components/ui/button"
 import {
   Empty,
   EmptyDescription,
@@ -91,7 +87,10 @@ export default function AdminPage() {
   }, [router])
 
   function setStatus(approval: Approval, status: CardStatus) {
-    setDecided((current) => ({ ...current, [approval.id]: { approval, status } }))
+    setDecided((current) => ({
+      ...current,
+      [approval.id]: { approval, status },
+    }))
   }
 
   function forget(id: number) {
@@ -148,44 +147,33 @@ export default function AdminPage() {
 
   return (
     <div className="flex h-dvh min-h-0 flex-col">
-      <header className="flex h-14 shrink-0 items-center justify-between gap-3 border-b px-4 sm:px-6">
-        <div className="flex min-w-0 items-center gap-2 font-semibold">
-          <span className="flex size-8 shrink-0 items-center justify-center rounded-full bg-primary text-primary-foreground">
-            <ClipboardCheckIcon className="size-4" />
-          </span>
-          <h1 className="truncate">
+      <AdminHeader
+        user={user}
+        onLogout={logout}
+        icon={<ClipboardCheckIcon className="size-4" />}
+        title={
+          <>
             Front desk <span className="text-muted-foreground">·</span>{" "}
             Approvals
-          </h1>
-          {waitingCount > 0 && (
+          </>
+        }
+        badge={
+          waitingCount > 0 && (
             <span
               data-testid="approvals-count"
               className="shrink-0 rounded-full bg-accent px-2 py-0.5 text-xs font-medium text-accent-foreground"
             >
               {waitingCount} waiting
             </span>
-          )}
-        </div>
-
-        <div className="flex min-w-0 items-center gap-2">
-          <span className="truncate text-sm text-muted-foreground">
-            {user.full_name}
-          </span>
-          <span className="shrink-0 rounded-full bg-accent px-2 py-0.5 text-xs font-medium text-accent-foreground capitalize">
-            {user.role}
-          </span>
-          <Button variant="outline" size="sm" onClick={logout}>
-            <LogOutIcon />
-            Log out
-          </Button>
-        </div>
-      </header>
+          )
+        }
+      />
 
       <main className="min-h-0 flex-1 overflow-y-auto bg-muted/40">
         <div className="mx-auto flex w-full max-w-3xl flex-col gap-4 px-4 py-6 sm:px-6">
           <p className="text-sm text-muted-foreground">
-            The assistant asks before it books an appointment or sends an
-            email. Check each request.
+            The assistant asks before it books an appointment or sends an email.
+            Check each request.
           </p>
 
           {offline && (
