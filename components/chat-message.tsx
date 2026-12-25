@@ -1,6 +1,6 @@
 import { ChevronRightIcon, RefreshCwIcon } from "lucide-react"
 
-import type { ToolCall } from "@/lib/api"
+import type { Source, ToolCall } from "@/lib/api"
 import { Markdown } from "@/components/markdown"
 import { Tool } from "@/components/tool"
 import { Bubble, BubbleContent } from "@/components/ui/bubble"
@@ -19,6 +19,7 @@ export type ChatItem =
       role: "assistant"
       text: string
       toolCalls: ToolCall[]
+      sources?: Source[] // old chats don't have this
       intent?: string // old chats don't have these two
       reason?: string
       rejected?: string // the first reply, if it was rewritten
@@ -28,6 +29,16 @@ export type ChatItem =
 function formatIntent(intent: string) {
   const text = intent.replaceAll("_", " ")
   return text.charAt(0).toUpperCase() + text.slice(1)
+}
+
+// "billing-and-insurance.pdf" -> "Billing And Insurance"
+function formatSource(file: string) {
+  return file
+    .replace(/\.pdf$/i, "")
+    .replaceAll("-", " ")
+    .split(" ")
+    .map((word) => word.charAt(0).toUpperCase() + word.slice(1))
+    .join(" ")
 }
 
 export function ChatMessage({ item }: { item: ChatItem }) {
@@ -76,6 +87,23 @@ export function ChatMessage({ item }: { item: ChatItem }) {
             <Markdown>{item.text}</Markdown>
           </BubbleContent>
         </Bubble>
+        {/* The passages the search returned. Not proof the reply used each one. */}
+        {item.sources && item.sources.length > 0 && (
+          <div
+            className="flex flex-wrap items-center gap-1.5 px-2 text-xs text-muted-foreground"
+            data-testid="sources"
+          >
+            <span>Sources searched:</span>
+            {item.sources.map((s, index) => (
+              <span
+                key={index}
+                className="rounded-full bg-muted px-2 py-0.5 text-foreground/80"
+              >
+                {formatSource(s.source)} · p. {s.page}
+              </span>
+            ))}
+          </div>
+        )}
         {note && <p className="px-2 text-xs text-muted-foreground">{note}</p>}
         {item.rejected && (
           <Collapsible className="px-2 text-xs">

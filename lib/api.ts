@@ -21,9 +21,18 @@ type LoginResponse = {
   user: User
 }
 
+// A passage the search returned from one of the clinic's documents.
+export type Source = {
+  source: string // the file name, e.g. "appointment-policy.pdf"
+  page: number
+}
+
 type ChatResponse = {
   reply: string
   tool_calls: ToolCall[]
+  // Passages the search returned. Empty when no documents were searched.
+  // Older responses don't have it.
+  sources?: Source[]
   intent?: string // what the patient was asking about, e.g. "clinic_question"
   judge_reason?: string // a short note on why
   // Set (both) when the reply was rewritten. new_response is the same as reply.

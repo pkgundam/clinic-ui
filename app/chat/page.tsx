@@ -248,6 +248,7 @@ export default function ChatPage() {
           role: "assistant",
           text: data.reply,
           toolCalls: data.tool_calls,
+          sources: data.sources,
           intent: data.intent,
           reason: data.judge_reason,
           rejected: data.rejected_response ?? undefined,
