@@ -22,6 +22,7 @@ export type ChatItem =
       toolCalls: ToolCall[]
       sources?: Source[] // old chats don't have this
       searchSteps?: SearchStep[] // nor this
+      tokens?: { input?: number; output?: number; cached?: number } // nor this
       intent?: string // old chats don't have these two
       reason?: string
       rejected?: string // the first reply, if it was rewritten
@@ -31,6 +32,20 @@ export type ChatItem =
 function formatIntent(intent: string) {
   const text = intent.replaceAll("_", " ")
   return text.charAt(0).toUpperCase() + text.slice(1)
+}
+
+// 4045, 3968, 120 -> "4,045 in (3,968 cached) · 120 out"
+// Nothing to show when the API didn't send the counts.
+function formatTokens(tokens: {
+  input?: number
+  output?: number
+  cached?: number
+}) {
+  const { input, output, cached } = tokens
+  if (input === undefined || output === undefined) return null
+  const cachedText =
+    cached === undefined ? "" : ` (${cached.toLocaleString("en-US")} cached)`
+  return `${input.toLocaleString("en-US")} in${cachedText} · ${output.toLocaleString("en-US")} out`
 }
 
 // "billing-and-insurance.pdf" -> "Billing And Insurance"
@@ -69,6 +84,7 @@ export function ChatMessage({ item }: { item: ChatItem }) {
   const note = [item.intent && formatIntent(item.intent), item.reason]
     .filter(Boolean)
     .join(" · ")
+  const tokenText = item.tokens && formatTokens(item.tokens)
 
   return (
     <Message>
@@ -110,6 +126,14 @@ export function ChatMessage({ item }: { item: ChatItem }) {
           <SearchSteps steps={item.searchSteps} />
         )}
         {note && <p className="px-2 text-xs text-muted-foreground">{note}</p>}
+        {tokenText && (
+          <p
+            className="px-2 text-xs text-muted-foreground"
+            data-testid="tokens"
+          >
+            {tokenText}
+          </p>
+        )}
         {item.rejected && (
           <Collapsible className="px-2 text-xs">
             <CollapsibleTrigger className="group/rewrite flex items-center gap-1 text-muted-foreground hover:text-foreground">

@@ -250,6 +250,11 @@ export default function ChatPage() {
           toolCalls: data.tool_calls,
           sources: data.sources,
           searchSteps: data.search_steps,
+          tokens: {
+            input: data.input_tokens,
+            output: data.output_tokens,
+            cached: data.cached_tokens,
+          },
           intent: data.intent,
           reason: data.judge_reason,
           rejected: data.rejected_response ?? undefined,

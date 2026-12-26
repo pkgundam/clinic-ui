@@ -60,6 +60,11 @@ type ChatResponse = {
   // Passages the search returned. Empty when no documents were searched.
   // Older responses don't have it.
   sources?: Source[]
+  // Tokens the model used for this turn. cached_tokens is the part of
+  // input_tokens that came from the prompt cache. Older responses don't have them.
+  input_tokens?: number
+  output_tokens?: number
+  cached_tokens?: number
   intent?: string // what the patient was asking about, e.g. "clinic_question"
   judge_reason?: string // a short note on why
   // Set (both) when the reply was rewritten. new_response is the same as reply.
@@ -132,6 +137,9 @@ type DecideResponse = {
   sources?: Source[]
   // Can include searches made earlier in the same turn, before the pause.
   search_steps?: SearchStep[]
+  input_tokens?: number
+  output_tokens?: number
+  cached_tokens?: number
   waiting_for_approval: boolean
 }
 
